@@ -70,7 +70,7 @@ if not IsBound( SINGULARGBASIS ) then
   SINGULARGBASIS:= "dummy";
 fi;
 
-BindGlobal( "CallGroebner", function( list )
+BindGlobal( "LIEPRING_Groebner", function( list )
     local oldvar, new;
     if Length(list) = 0 then return list; fi;
     if StartSingularIfAvailable() then
@@ -98,7 +98,7 @@ if not IsBound( SingularSetBaseRing ) then
   FactorsUsingSingularNC:= "dummy";
 fi;
 
-BindGlobal( "MyFactors", function(pp, h)
+BindGlobal( "LIEPRING_Factors", function(pp, h)
     local R, k, w, q;
 
     if USE_GAP_FACS then return Factors(h); fi;
