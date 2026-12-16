@@ -50,11 +50,11 @@ end;
 LIEPRING_OSCAR.FromOscar := function( inds, f )
     local coeffs, exps, e, mon, i, j;
 
-    # both iterate over the terms in the same order
+    # both list the terms in the ring's default ordering
     coeffs := JuliaToGAP( IsList,
-        Julia.collect( Oscar_jl.AbstractAlgebra.coefficients( f ) ), true );
+        Julia.collect( Oscar_jl.coefficients( f ) ), true );
     exps := JuliaToGAP( IsList,
-        Julia.collect( Oscar_jl.AbstractAlgebra.exponent_vectors( f ) ), true );
+        Julia.collect( Oscar_jl.exponents( f ) ), true );
 
     e := [];
     for i in [ 1 .. Length( coeffs ) ] do
