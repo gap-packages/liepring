@@ -59,7 +59,7 @@ PackageDoc := rec(
 AvailabilityTest := ReturnTrue,
 
 Dependencies := rec(
-  GAP := "4.8",
+  GAP := ">= 4.13",
   NeededOtherPackages := [["LieRing", ">=2.1"]],
   SuggestedOtherPackages := [["Singular", ">=10"]],
   TestPackages := [["SmallGrp", ">=1.0"]],
