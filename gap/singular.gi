@@ -70,7 +70,9 @@ if not IsBound( SINGULARGBASIS ) then
   SINGULARGBASIS:= "dummy";
 fi;
 
-BindGlobal( "LIEPRING_Groebner", function( list )
+# LIEPRING_Groebner and LIEPRING_Factors are not read-only: gap/oscar.gi
+# replaces them when OscarInterface is loaded.
+LIEPRING_Groebner := function( list )
     local oldvar, new;
     if Length(list) = 0 then return list; fi;
     if StartSingularIfAvailable() then
@@ -84,7 +86,7 @@ BindGlobal( "LIEPRING_Groebner", function( list )
       new := GroebnerBasis(list, ORDER);
     fi;
     return ReducedGroebnerBasis(new, ORDER);
-end );
+end;
 
 if IsString( SINGULARGBASIS ) then
   Unbind( SINGULARGBASIS );
@@ -98,7 +100,7 @@ if not IsBound( SingularSetBaseRing ) then
   FactorsUsingSingularNC:= "dummy";
 fi;
 
-BindGlobal( "LIEPRING_Factors", function(pp, h)
+LIEPRING_Factors := function(pp, h)
     local R, k, w, q;
 
     if USE_GAP_FACS then return Factors(h); fi;
@@ -114,7 +116,7 @@ BindGlobal( "LIEPRING_Factors", function(pp, h)
 
     # fall back
     return Factors(h);
-end );
+end;
 
 if IsString( SingularSetBaseRing ) then
   Unbind( SingularSetBaseRing );

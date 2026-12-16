@@ -66,6 +66,11 @@ Dependencies := rec(
   ExternalConditions := []
 ),
 
+Extensions := [
+  rec( needed := [ [ "OscarInterface", ">= 1.3.0" ] ],
+       filename := "gap/oscar.gi" ),
+],
+
 BannerString := Concatenation( 
     "----------------------------------------------------------------\n",
     "Loading  LiePRing ", ~.Version, "\n",
