@@ -24,9 +24,9 @@ BindGlobal( "RingInvariantsByData", function( l, d, pp )
     zeros := [];
 
     if Length(pp) = 0 then 
-        return rec( units := units, zeros := CallGroebner(zeros));
+        return rec( units := units, zeros := LIEPRING_Groebner(zeros));
     elif Length(l)=0 then 
-        return rec( units := units, zeros := CallGroebner(zeros));
+        return rec( units := units, zeros := LIEPRING_Groebner(zeros));
     fi;
 
     #  special cases 
@@ -625,7 +625,7 @@ BindGlobal( "RingInvariantsByData", function( l, d, pp )
         fi;
     fi; 
 
-    return rec( units := units, zeros := CallGroebner(zeros));
+    return rec( units := units, zeros := LIEPRING_Groebner(zeros));
 end );
 
 

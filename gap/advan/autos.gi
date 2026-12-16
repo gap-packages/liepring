@@ -745,7 +745,7 @@ fi;
                 new := List(new, x -> ReduceByUnits(U, x));
 
                 # step 3: groebner
-                new := CallGroebner(new);
+                new := LIEPRING_Groebner(new);
 
                 don := (new=try);
             od;
@@ -1223,7 +1223,7 @@ BindGlobal( "CheckAGDescription", function(arg)
 #                new := List(new, x -> ReduceByUnits(U, x));
 
                 # step 3: groebner
-#                new := CallGroebner(new);
+#                new := LIEPRING_Groebner(new);
 
 #            tod.rel[i] := new;
 #        fi;
