@@ -64,7 +64,6 @@ if IsString( StartSingular ) then
   Unbind( StartSingular );
 fi;
 
-StartSingularIfAvailable();
 ORDER := MonomialGrlexOrdering();
 
 if not IsBound( SINGULARGBASIS ) then
