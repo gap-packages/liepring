@@ -36,23 +36,34 @@ jobs:
             Pkg.add("GAP")
             Pkg.instantiate()
           '
-      # Oscar does not load LiePRing at startup, so SetPackagePath can
-      # point GAP at this checkout instead of the bundled LiePRing.
+      # Oscar may load LiePRing at startup (via SglPPow), which is too early for
+      # SetPackagePath, so make GAP.jl use this checkout as the LiePRing artifact.
+      - name: Override GAP.jl liepring artifact
+        env:
+          LIEPRING_CHECKOUT: ${{ github.workspace }}
+          JULIA_DEPOT_OVERRIDE: ${{ runner.temp }}/julia-depot-override
+        run: |
+          julia --project=oscar-test -e '
+            using GAP
+            artifact_hash = basename(dirname(GAP.gap_pkg_artifact_dir("liepring")))
+            artifacts_dir = joinpath(ENV["JULIA_DEPOT_OVERRIDE"], "artifacts")
+            mkpath(artifacts_dir)
+            open(joinpath(artifacts_dir, "Overrides.toml"), "w") do io
+              println(io, artifact_hash, " = ", repr(abspath(ENV["LIEPRING_CHECKOUT"])))
+            end
+          '
       - name: Run LiePRing tests inside Oscar
         env:
           LIEPRING_CHECKOUT: ${{ github.workspace }}
+          JULIA_DEPOT_PATH: "${{ runner.temp }}/julia-depot-override:~/.julia:"
         run: |
           julia --project=oscar-test --depwarn=error -e '
             using Oscar
-            GAP.Packages.load("liering") || error("could not load LieRing")
-            GAP.Packages.load("smallgrp") || error("could not load SmallGrp")
-            GAP.Globals.SetPackagePath(GAP.Obj("liepring"), GAP.Obj(ENV["LIEPRING_CHECKOUT"]))
-            GAP.Globals.LoadPackage(GAP.Obj("liepring")) == true || error("could not load LiePRing")
+            GAP.Packages.load("liepring") || error("could not load LiePRing")
             installation_path = String(GAP.Globals.PackageInfo(GAP.Obj("liepring"))[1].InstallationPath)
             println("LiePRing installation path: ", installation_path)
             expected_path = abspath(ENV["LIEPRING_CHECKOUT"]) * "/"
             installation_path == expected_path || error("expected liepring at $(expected_path), got $(installation_path)")
             GAP.evalstr("IsBound(LIEPRING_OSCAR)") || error("the OscarInterface extension of LiePRing was not loaded")
-            GAP.evalstr("""TestDirectory(DirectoriesPackageLibrary("liepring", "tst"),
-              rec(exitGAP := false, testOptions := rec(compareFunction := "uptowhitespace")))""") || error("LiePRing tests failed")
+            GAP.Packages.test("liepring") || error("LiePRing tests failed")
           '
