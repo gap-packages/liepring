@@ -1,5 +1,14 @@
 This file describes changes in the LiePRing package.
 
+## 2.10 (2026-12-21)
+
+  - When GAP runs inside OSCAR, compute Gröbner bases and factorizations
+    with OSCAR instead of the Singular package or GAP's own code
+  - Start Singular only when it is needed, not when the package is loaded
+  - Rename the internal helpers `CallGroebner` and `MyFactors` to
+    `LIEPRING_Groebner` and `LIEPRING_Factors`, and remove `SQPart`
+  - Require GAP 4.13
+
 ## 2.9.3 (2026-08-18)
 
   - Convert the manual from plain TeX to GAPDoc, built via AutoDoc

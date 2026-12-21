@@ -3,8 +3,8 @@
 SetPackageInfo( rec(
 PackageName := "LiePRing",
 Subtitle := "Database and algorithms for Lie p-rings",
-Version := "2.9.3",
-Date := "18/08/2026",
+Version := "2.10",
+Date := "21/12/2026",
 License := "GPL-2.0-or-later",
 
 Persons := [
