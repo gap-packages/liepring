@@ -87,15 +87,9 @@ end );
 ##
 ## factors of poly
 ##
-BindGlobal( "SQPart", function(pp, h)
-    local f;
-    f := Collected(MyFactors(pp, h));
-    return Product(List(f, x -> x[1]));
-end );
-
 BindGlobal( "SQParts", function(pp, h)
     local f;
-    f := Collected(MyFactors(pp, h));
+    f := Collected(LIEPRING_Factors(pp, h));
     return List(f, x -> x[1]);
 end );
 
@@ -136,7 +130,7 @@ BindGlobal( "SquareFreeGB", function( polys )
         for i in [1..Length(f)] do
             while IsPolynomial(f[i]/w) do f[i] := f[i]/w; od;
         od;
-        f := CallGroebner(f);
+        f := LIEPRING_Groebner(f);
     until S = f; 
     return f;
 end );

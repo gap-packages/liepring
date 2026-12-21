@@ -1,0 +1,69 @@
+name: OSCAR
+
+# Trigger the workflow on push or pull request
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+
+# the `concurrency` settings ensure that not too many CI jobs run in parallel
+concurrency:
+  # group by workflow and ref; the last slightly strange component ensures that for pull
+  # requests, we limit to 1 concurrent job, but for the default repository branch we don't
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.ref_name != github.event.repository.default_branch || github.run_number }}
+  # Cancel intermediate builds, but only if it is a pull request build.
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+
+jobs:
+  oscar-test:
+    name: Tests inside Oscar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: lts
+      - uses: julia-actions/cache@v2
+      - name: Install Oscar dev environment
+        run: |
+          julia --project=oscar-test --depwarn=error -e '
+            import Pkg
+            Pkg.develop(name="Oscar")
+            Pkg.add("GAP")
+            Pkg.instantiate()
+          '
+      # Oscar may load LiePRing at startup (via SglPPow), which is too early for
+      # SetPackagePath, so make GAP.jl use this checkout as the LiePRing artifact.
+      - name: Override GAP.jl liepring artifact
+        env:
+          LIEPRING_CHECKOUT: ${{ github.workspace }}
+          JULIA_DEPOT_OVERRIDE: ${{ runner.temp }}/julia-depot-override
+        run: |
+          julia --project=oscar-test -e '
+            using GAP
+            artifact_hash = basename(dirname(GAP.gap_pkg_artifact_dir("liepring")))
+            artifacts_dir = joinpath(ENV["JULIA_DEPOT_OVERRIDE"], "artifacts")
+            mkpath(artifacts_dir)
+            open(joinpath(artifacts_dir, "Overrides.toml"), "w") do io
+              println(io, artifact_hash, " = ", repr(abspath(ENV["LIEPRING_CHECKOUT"])))
+            end
+          '
+      - name: Run LiePRing tests inside Oscar
+        env:
+          LIEPRING_CHECKOUT: ${{ github.workspace }}
+          JULIA_DEPOT_PATH: "${{ runner.temp }}/julia-depot-override:~/.julia:"
+        run: |
+          julia --project=oscar-test --depwarn=error -e '
+            using Oscar
+            GAP.Packages.load("liepring") || error("could not load LiePRing")
+            installation_path = String(GAP.Globals.PackageInfo(GAP.Obj("liepring"))[1].InstallationPath)
+            println("LiePRing installation path: ", installation_path)
+            expected_path = abspath(ENV["LIEPRING_CHECKOUT"]) * "/"
+            installation_path == expected_path || error("expected liepring at $(expected_path), got $(installation_path)")
+            GAP.evalstr("IsBound(LIEPRING_OSCAR)") || error("the OscarInterface extension of LiePRing was not loaded")
+            GAP.Packages.test("liepring") || error("LiePRing tests failed")
+          '

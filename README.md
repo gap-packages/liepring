@@ -4,7 +4,7 @@
 LiePRing is a GAP4 package. Its main objective is to provide
 access to the nilpotent Lie rings of order p^n for p>2 and n<=7.
 
-REMARK: this package requires GAP 4.8 (or newer) and the LieRing package.
+REMARK: this package requires GAP 4.13 (or newer) and the LieRing package.
 
 
 ## Installation

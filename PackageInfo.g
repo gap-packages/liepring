@@ -59,12 +59,17 @@ PackageDoc := rec(
 AvailabilityTest := ReturnTrue,
 
 Dependencies := rec(
-  GAP := "4.8",
+  GAP := ">= 4.13",
   NeededOtherPackages := [["LieRing", ">=2.1"]],
   SuggestedOtherPackages := [["Singular", ">=10"]],
   TestPackages := [["SmallGrp", ">=1.0"]],
   ExternalConditions := []
 ),
+
+Extensions := [
+  rec( needed := [ [ "OscarInterface", ">= 1.3.0" ] ],
+       filename := "gap/oscar.gi" ),
+],
 
 BannerString := Concatenation( 
     "----------------------------------------------------------------\n",
